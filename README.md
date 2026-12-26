@@ -82,7 +82,7 @@ comad_conformal/
 
 ```bash
 git clone https://github.com/itu-itis22-hussein22/Robotics-project.git
-cd Robotic/comad_conformal
+cd Robotics-project/comad_conformal
 pip install -r requirements.txt
 python -m pytest -q          # runs on CPU
 ```
