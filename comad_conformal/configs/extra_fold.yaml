@@ -1,0 +1,85 @@
+# Default configuration. Values reproduce pilots v2/v3 unless a comment says otherwise.
+# Units: metres (d_clear is 0.20 m = 20 cm).
+
+paths:
+  interact_root: /content/interact                       # clone of portal-cornell/interact @ 8cd1c27
+  data_dir: /content/interact/data/comad_data            # extracted HR data.json / metadata.json
+  out_dir: /content/comad_out                            # models, predictions, episode cache
+  results_dir: /content/comad_conformal/results          # result JSONs, tables, figures
+
+data:
+  tasks: [cabinet, cart, tabletop]
+  extract_threads: 8
+  extract_retries: 4
+
+folds:
+  n_folds: 5
+  n_train_folds: 2          # rotation r: train {r, r+1}, calibrate {r+2, r+3}, evaluate {r+4} (mod 5)
+  n_cal_folds: 2
+  fold_seeds: [12345]       # 12345 reproduces the pilots' fold assignment (numpy default_rng)
+
+training:
+  train_seeds: [0]          # torch seed = 1000*train_seed + rotation (train_seed 0 = pilot v3)
+  epochs: 30
+  lr: 1.0e-4                # Adam param-group lr (as hr_transfer.py)
+  adam_default_lr: 1.0e-5   # 2nd positional arg of Adam in hr_transfer.py (overridden by group lr)
+  batch_size: 256
+  predict_batch_size: 1024
+  align_weight: 0.1         # read from the repo's training.yaml (Training.align_weight); value here is a fallback
+  device: cuda
+
+multihyp:
+  K: 5
+  wta_epochs: 10
+  wta_lr: 1.0e-4
+  wta_epsilon: 0.05         # relaxed WTA: (1-eps) * winner + eps/(K-1) * others
+  head_noise: 0.05          # heads 1..K-1 = head 0 + N(0, (0.05 * per-tensor std)^2)
+  score_epochs: 30
+  score_lr: 1.0e-3
+  score_hidden: 128
+  seed_base: 100            # K5 seed = 100 + 1000*train_seed + rotation (pilot: 100 + rotation)
+  betas: [0.5, 0.8]         # c_beta ablation
+  settings: [P, O]
+
+online_goal:                # setting O2 (task reach-target goal)
+  speed_threshold: 0.10     # m/s; a reach is >= min_run frames above this speed
+  min_run: 3
+  k_range: [2, 6]           # k-means k chosen by silhouette in this inclusive range
+  kmeans_n_init: 10
+  kmeans_seed: 0
+  min_speed_per_frame: 1.0e-3   # below 1 mm/frame -> nearest centre instead of heading
+
+conformal:
+  alphas: [0.05, 0.10]
+  alpha_sweep: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]   # extra alphas for bound A only (declared-clear-vs-alpha figure)
+  d_clear: 0.20             # declaration distance d (m)
+  methods: [sub1, hcp, pooled]
+  scopes: [global, pertask]
+  bounds: [A, B]
+  n_draws: 20               # subsample-once draws
+  draw_seed: 0              # calib.py: default_rng(0), draws made rotation by rotation
+  headline: {bound: A, method: sub1, scope: pertask, alpha: 0.10}
+
+bootstrap:
+  n_boot: 1000
+  seed: 1                   # episode bootstrap then participant bootstrap share this generator
+  participant_by_task: false   # true -> participant key "<id>_<task>"
+
+warning:
+  false_alarm_rate: 0.10
+  max_lead_frames: 15       # lead time capped at 1 s
+  pr_curve_points: 200
+
+lpo:
+  cheap_seed: 2024
+  strict_seed: 77
+  strict_tasks: [cart]      # pilot ran strict LPO for cart only
+  strict_rotation: 0        # training folds of this rotation minus the held-out user
+  methods: [sub1, hcp]
+
+models:                     # which predictors run_all trains / evaluates by default
+  learned: [interact, marginal, align]
+  settings: [P, O, O2]
+  run_cv: true
+  run_k5: false             # extra fold seed: single InteRACT only
+  run_lpo_strict: false     # final run: seeds 1, 2 skip strict LPO (seed 0 uses lpo_all.yaml)

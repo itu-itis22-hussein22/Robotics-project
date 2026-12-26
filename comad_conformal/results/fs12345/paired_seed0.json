@@ -1,0 +1,164 @@
+{
+ "P|FDE_mm|interact vs marginal": {
+  "mean_a": 53.67391839347457,
+  "mean_b": 54.815165565646524,
+  "median_diff": -1.4176924535206439,
+  "wins_a": 131,
+  "wins_b": 64,
+  "n": 195,
+  "p_wilcoxon": 3.7130139715652283e-06
+ },
+ "P|abs_chat_minus_c_cm|interact vs marginal": {
+  "mean_a": 2.6541093882378637,
+  "mean_b": 2.7159989733893717,
+  "median_diff": -0.038044010599454225,
+  "wins_a": 111,
+  "wins_b": 84,
+  "n": 195,
+  "p_wilcoxon": 0.006099394478345463
+ },
+ "P|FDE_mm|interact vs align": {
+  "mean_a": 53.67391839347457,
+  "mean_b": 53.77944576916111,
+  "median_diff": -0.12003552800133122,
+  "wins_a": 103,
+  "wins_b": 92,
+  "n": 195,
+  "p_wilcoxon": 0.6256192323946946
+ },
+ "P|abs_chat_minus_c_cm|interact vs align": {
+  "mean_a": 2.6541093882378637,
+  "mean_b": 2.582027860014767,
+  "median_diff": 0.020691119134426117,
+  "wins_a": 85,
+  "wins_b": 110,
+  "n": 195,
+  "p_wilcoxon": 0.028904445782283916
+ },
+ "P|FDE_mm|marginal vs align": {
+  "mean_a": 54.815165565646524,
+  "mean_b": 53.77944576916111,
+  "median_diff": 1.3165177647024393,
+  "wins_a": 76,
+  "wins_b": 119,
+  "n": 195,
+  "p_wilcoxon": 0.00010320110858319357
+ },
+ "P|abs_chat_minus_c_cm|marginal vs align": {
+  "mean_a": 2.7159989733893717,
+  "mean_b": 2.582027860014767,
+  "median_diff": 0.04301193988684471,
+  "wins_a": 78,
+  "wins_b": 117,
+  "n": 195,
+  "p_wilcoxon": 0.00046931100282387734
+ },
+ "O|FDE_mm|interact vs marginal": {
+  "mean_a": 54.21305529659445,
+  "mean_b": 54.815165565646524,
+  "median_diff": -0.8730714296557238,
+  "wins_a": 117,
+  "wins_b": 78,
+  "n": 195,
+  "p_wilcoxon": 0.0010298223616577878
+ },
+ "O|abs_chat_minus_c_cm|interact vs marginal": {
+  "mean_a": 3.78043801020946,
+  "mean_b": 3.80193171831024,
+  "median_diff": -0.012999294059617306,
+  "wins_a": 107,
+  "wins_b": 88,
+  "n": 195,
+  "p_wilcoxon": 0.1917919545108372
+ },
+ "O|FDE_mm|interact vs align": {
+  "mean_a": 54.21305529659445,
+  "mean_b": 54.27646842800013,
+  "median_diff": 0.1203579966227224,
+  "wins_a": 89,
+  "wins_b": 106,
+  "n": 195,
+  "p_wilcoxon": 0.6373355375791411
+ },
+ "O|abs_chat_minus_c_cm|interact vs align": {
+  "mean_a": 3.78043801020946,
+  "mean_b": 3.6950951688026996,
+  "median_diff": 0.023342019745281828,
+  "wins_a": 88,
+  "wins_b": 107,
+  "n": 195,
+  "p_wilcoxon": 0.016498821595604344
+ },
+ "O|FDE_mm|marginal vs align": {
+  "mean_a": 54.815165565646524,
+  "mean_b": 54.27646842800013,
+  "median_diff": 1.0487620830535889,
+  "wins_a": 77,
+  "wins_b": 118,
+  "n": 195,
+  "p_wilcoxon": 0.0021912203219433893
+ },
+ "O|abs_chat_minus_c_cm|marginal vs align": {
+  "mean_a": 3.80193171831024,
+  "mean_b": 3.6950951688026996,
+  "median_diff": 0.024932395844232458,
+  "wins_a": 83,
+  "wins_b": 112,
+  "n": 195,
+  "p_wilcoxon": 0.00900511250179671
+ },
+ "O2|FDE_mm|interact vs marginal": {
+  "mean_a": 54.03469513249308,
+  "mean_b": 54.815165565646524,
+  "median_diff": -0.8013346065174431,
+  "wins_a": 120,
+  "wins_b": 75,
+  "n": 195,
+  "p_wilcoxon": 0.0013040620858360585
+ },
+ "O2|abs_chat_minus_c_cm|interact vs marginal": {
+  "mean_a": 4.096568295665065,
+  "mean_b": 4.080149774731463,
+  "median_diff": -0.014356722434361924,
+  "wins_a": 102,
+  "wins_b": 93,
+  "n": 195,
+  "p_wilcoxon": 0.6527943046425958
+ },
+ "O2|FDE_mm|interact vs align": {
+  "mean_a": 54.03469513249308,
+  "mean_b": 53.99653434738452,
+  "median_diff": 0.010102362102934137,
+  "wins_a": 97,
+  "wins_b": 98,
+  "n": 195,
+  "p_wilcoxon": 0.9152242504754103
+ },
+ "O2|abs_chat_minus_c_cm|interact vs align": {
+  "mean_a": 4.096568295665065,
+  "mean_b": 4.022039118374654,
+  "median_diff": 0.0040208672483763586,
+  "wins_a": 93,
+  "wins_b": 102,
+  "n": 195,
+  "p_wilcoxon": 0.23455507235353024
+ },
+ "O2|FDE_mm|marginal vs align": {
+  "mean_a": 54.815165565646524,
+  "mean_b": 53.99653434738452,
+  "median_diff": 0.8184925503200944,
+  "wins_a": 84,
+  "wins_b": 111,
+  "n": 195,
+  "p_wilcoxon": 0.004902715743022267
+ },
+ "O2|abs_chat_minus_c_cm|marginal vs align": {
+  "mean_a": 4.080149774731463,
+  "mean_b": 4.022039118374654,
+  "median_diff": 0.004426628351211548,
+  "wins_a": 97,
+  "wins_b": 98,
+  "n": 195,
+  "p_wilcoxon": 0.192656096143356
+ }
+}

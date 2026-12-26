@@ -1,0 +1,8 @@
+# CPU analysis + tests
+numpy
+scipy
+scikit-learn
+pyyaml
+matplotlib
+pytest
+# Colab training (installed by models/setup_interact.py): torch, hydra-core, omegaconf, torch-dct, interact (editable)
