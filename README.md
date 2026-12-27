@@ -122,17 +122,16 @@ slightly across GPUs and library versions.
 
 ## Trained models
 
-The 15 main InteRACT models (5 rotations × 3 training seeds) are in `trained_models/` in the submission zip.
-To reuse them, copy `trained_models/models` into the `out_dir` set in `configs/default.yaml`; the `train` step
-then loads these models instead of training them (the marginal and alignment models are still trained).
-
-All weights, including the models trained without human–human pre-training (2.7 GB), are also on
+The trained InteRACT weights are on
 [Google Drive](https://drive.google.com/drive/folders/1bwtUQJOqeRX0N1JYtq29WG78QH2ewJsB):
 
 | File | Content |
 |---|---|
 | `interact_trained_models.zip` (308 MB) | The 15 main models: 5 rotations × 3 training seeds |
 | `interact_scratch_models.zip` (2.7 GB) | Models trained without human–human pre-training, with checkpoints every 15 epochs and the best epoch |
+
+To reuse the main models, unzip `interact_trained_models.zip` into the `out_dir` set in `configs/default.yaml`; the
+`train` step then loads them instead of training them (the marginal and alignment models are still trained).
 
 ## Team
 
