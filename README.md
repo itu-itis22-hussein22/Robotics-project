@@ -122,7 +122,11 @@ slightly across GPUs and library versions.
 
 ## Trained models
 
-The trained InteRACT weights are available on
+The 15 main InteRACT models (5 rotations × 3 training seeds) are in `trained_models/` in the submission zip.
+To reuse them instead of training, copy `trained_models/models` into the `out_dir` set in `configs/default.yaml`
+and skip the `train` step.
+
+All weights, including the models trained without human–human pre-training (2.7 GB), are also on
 [Google Drive](https://drive.google.com/drive/folders/1bwtUQJOqeRX0N1JYtq29WG78QH2ewJsB):
 
 | File | Content |
