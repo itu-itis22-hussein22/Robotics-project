@@ -48,7 +48,7 @@ def fde_per_hypothesis_mm(H: np.ndarray, Y: np.ndarray) -> np.ndarray:
 
 
 def k5_variants(chatk: np.ndarray, prob: np.ndarray, betas=(0.5, 0.8)) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
-    """All clearance variants evaluated in the pilot: min_k, top-scored, c_beta for each beta (+ set sizes)."""
+    """All clearance variants: min_k, top-scored and c_beta for each beta (plus set sizes)."""
     ch = {"min_k": min_over_k(chatk), "top_scored": top_scored(chatk, prob)}
     sizes = {}
     for b in betas:

@@ -29,8 +29,7 @@ def participant_bootstrap(per_episode: dict[str, np.ndarray], participant: np.nd
     """Resample participants with replacement; each drawn participant contributes all its episodes.
 
     Returns {'n_participants': P, name: [lo, hi], ...} or None if there is only one participant.
-    In the pilot the same Generator was used right after the episode bootstrap, so call this
-    after episode_bootstrap with the same rng to reproduce.
+    The saved results call it right after episode_bootstrap, with the same rng.
     """
     up = np.unique(participant)
     if len(up) <= 1:

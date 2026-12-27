@@ -1,10 +1,7 @@
-"""Verified facts about CoMaD HR data and the InteRACT code base.
+"""Fixed facts about the CoMaD human-robot data and the InteRACT code.
 
-Everything here was checked in the pilots (v1-v3) or read from the CoMaD / InteRACT
-repositories. Do not change these values unless the dataset release changes.
-
-Units: the JSON data are in METRES. Internally everything stays in metres; results are
-reported in cm (clearances, margins) or mm (FDE). Use M_TO_CM / M_TO_MM for conversion.
+Units: the data are in metres and stay in metres internally. Results are reported in cm
+(clearances, margins) or mm (FDE).
 """
 from __future__ import annotations
 
@@ -31,22 +28,19 @@ HUMAN_MARKERS_11: tuple[str, ...] = (
 ALICE_JOINTS: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6, 9, 10)
 N_HUMAN_JOINTS: int = len(ALICE_JOINTS)  # 9
 
-# Arm joints used for the clearance: L/R elbow and L/R wrist. They are markers 3..6 of the
-# 11-marker list, which are also positions 3..6 of the 9-joint set (the first 7 entries of
-# ALICE_JOINTS are the identity). Checked with bone lengths in v1:
-# shoulder-elbow ~0.29 m, elbow-wrist ~0.27-0.30 m, wrist-hand ~0.07-0.10 m.
+# Arm joints used for the clearance: L/R elbow and L/R wrist, positions 3..6 in both the
+# 11-marker and the 9-joint order. Bone lengths in the data: shoulder-elbow ~0.29 m,
+# elbow-wrist ~0.27-0.30 m, wrist-hand ~0.07-0.10 m.
 ARM_JOINTS: tuple[int, ...] = (3, 4, 5, 6)
 
-# The HR "bob" stream (Person_2) has only 2 points. Its physical meaning was NOT verified
-# (possibly the teleoperator's hands). Only the alignment model consumes it.
+# The HR "bob" stream (Person_2) has 2 points of unknown meaning (possibly the teleoperator's
+# hands). Only the alignment model uses it.
 BOB_JOINTS: tuple[int, ...] = (0, 1)
 
 # --------------------------------------------------------------------------------------
-# Robot stream: 12 points along the Franka Emika kinematic chain. Consecutive gaps of
-# ~0.316, 0.082, 0.393, 0.088, 0.107 m match the Franka DH parameters (d1=0.333/0.316,
-# a=0.0825, d5=0.384/0.393, a7=0.088, flange d=0.107). Points 8, 9 and 10 coincide; point
-# 11 is the most distal point, ~0.14 m beyond them, and is used as the gripper g(t).
-# This was inferred from geometry; no documentation states it.
+# Robot stream: 12 points along the Franka arm. The gaps between consecutive points match the
+# Franka DH parameters. Points 8-10 coincide; point 11 is the most distal one, ~0.14 m further,
+# and is used as the gripper g(t). This is inferred from the geometry, not documented.
 # --------------------------------------------------------------------------------------
 N_ROBOT_POINTS: int = 12
 FRANKA_CONSECUTIVE_GAPS_M: tuple[float, ...] = (0.316, 0.082, 0.393, 0.088, 0.107)
@@ -68,10 +62,10 @@ WINDOW_STRIDE: int = 1
 # Tasks, splits, participants.
 # --------------------------------------------------------------------------------------
 TASKS: tuple[str, ...] = ("cabinet", "cart", "tabletop")
-# The current release has train and test only (no val); 'val' is kept so that a future
-# release with a val split is picked up automatically. Order matters for fold assignment.
+# The data have train and test splits; 'val' is read too if it exists. The order matters for
+# the fold assignment.
 SPLITS: tuple[str, ...] = ("train", "val", "test")
-# Episodes with an empty robot stream in the current release (dropped by episodes.py):
+# Episodes with an empty robot stream (dropped by episodes.py):
 KNOWN_EMPTY_ROBOT_EPISODES: tuple[str, ...] = ("train/cabinet/60", "train/tabletop/14")
 # metadata.json {"Person_1": id} is a dataset-wide user ID (user 2 appears in cabinet and cart).
 PARTICIPANTS_BY_TASK: dict[str, tuple[int, ...]] = {

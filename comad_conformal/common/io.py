@@ -57,7 +57,7 @@ def load_json(path: str) -> Any:
 
 
 def save_npz(path: str, arrays: dict[str, np.ndarray]) -> None:
-    """Save arrays compressed; float64 is stored as float32 exactly as the pilots did."""
+    """Save arrays compressed, with float64 stored as float32."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     np.savez_compressed(path, **{k: (v.astype(np.float32) if v.dtype == np.float64 else v) for k, v in arrays.items()})
 

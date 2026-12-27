@@ -17,7 +17,7 @@ from common.constants import ARM_JOINTS
 
 
 def dist_over_joints(g: np.ndarray, Y: np.ndarray, arm=ARM_JOINTS) -> np.ndarray:
-    """(N,T): per frame, min over arm joints of ||g(t) - y_j(t)||  (pilot: dmin)."""
+    """(N,T): per frame, min over arm joints of ||g(t) - y_j(t)||."""
     return np.linalg.norm(g[:, :, None] - Y[:, :, list(arm)], axis=-1).min(2)
 
 
@@ -47,10 +47,7 @@ def fde_mm(Yhat: np.ndarray, Y: np.ndarray) -> np.ndarray:
 
 
 def constant_velocity(last: np.ndarray, prev: np.ndarray, T: int) -> np.ndarray:
-    """Extrapolate x(t0) + t * (x(t0) - x(t0-1)), t = 1..T. last/prev: (N, ...) -> (N, T, ...).
-
-    np.arange (int64) times float32 promotes to float64, as in the pilot scripts.
-    """
+    """Extrapolate x(t0) + t * (x(t0) - x(t0-1)), t = 1..T. last/prev: (N, ...) -> (N, T, ...)."""
     steps = np.arange(1, T + 1).reshape((1, T) + (1,) * (last.ndim - 1))
     return last[:, None] + steps * (last - prev)[:, None]
 
@@ -58,7 +55,7 @@ def constant_velocity(last: np.ndarray, prev: np.ndarray, T: int) -> np.ndarray:
 # ------------------------------- conformal scores --------------------------------------
 
 def score_clearance(chat: np.ndarray, c: np.ndarray) -> np.ndarray:
-    """Bound A score s = ^c - c (over-estimation of the clearance)."""
+    """Score of bound A (the clearance bound): s = ^c - c, the over-estimation of the clearance."""
     return chat - c
 
 
@@ -71,7 +68,7 @@ def sigma_t(e: np.ndarray, train_mask: np.ndarray) -> np.ndarray:
 
 
 def score_zone(e: np.ndarray, sigma: np.ndarray) -> np.ndarray:
-    """Bound B score s = max_t e_t / sigma_t."""
+    """Score of bound B (the joint-wise zones): s = max_t e_t / sigma_t."""
     return (e / sigma).max(1)
 
 

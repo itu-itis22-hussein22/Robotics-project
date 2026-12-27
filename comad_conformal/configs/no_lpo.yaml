@@ -1,4 +1,4 @@
-# Default configuration. Values reproduce pilots v2/v3 unless a comment says otherwise.
+# Main experiments without strict leave-participant-out (training seeds 1 and 2).
 # Units: metres (d_clear is 0.20 m = 20 cm).
 
 paths:
@@ -16,10 +16,10 @@ folds:
   n_folds: 5
   n_train_folds: 2          # rotation r: train {r, r+1}, calibrate {r+2, r+3}, evaluate {r+4} (mod 5)
   n_cal_folds: 2
-  fold_seeds: [12345]       # 12345 reproduces the pilots' fold assignment (numpy default_rng)
+  fold_seeds: [12345]       # seed of the fold assignment
 
 training:
-  train_seeds: [0]          # torch seed = 1000*train_seed + rotation (train_seed 0 = pilot v3)
+  train_seeds: [0]          # torch seed = 1000*train_seed + rotation
   epochs: 30
   lr: 1.0e-4                # Adam param-group lr (as hr_transfer.py)
   adam_default_lr: 1.0e-5   # 2nd positional arg of Adam in hr_transfer.py (overridden by group lr)
@@ -37,7 +37,7 @@ multihyp:
   score_epochs: 30
   score_lr: 1.0e-3
   score_hidden: 128
-  seed_base: 100            # K5 seed = 100 + 1000*train_seed + rotation (pilot: 100 + rotation)
+  seed_base: 100            # K5 seed = 100 + 1000*train_seed + rotation
   betas: [0.5, 0.8]         # c_beta ablation
   settings: [P, O]
 
@@ -57,7 +57,7 @@ conformal:
   scopes: [global, pertask]
   bounds: [A, B]
   n_draws: 20               # subsample-once draws
-  draw_seed: 0              # calib.py: default_rng(0), draws made rotation by rotation
+  draw_seed: 0              # seed of the subsample-once draws
   headline: {bound: A, method: sub1, scope: pertask, alpha: 0.10}
 
 bootstrap:
@@ -73,7 +73,7 @@ warning:
 lpo:
   cheap_seed: 2024
   strict_seed: 77
-  strict_tasks: [cart]      # pilot ran strict LPO for cart only
+  strict_tasks: [cabinet, cart, tabletop]
   strict_rotation: 0        # training folds of this rotation minus the held-out user
   methods: [sub1, hcp]
 
@@ -82,4 +82,4 @@ models:                     # which predictors run_all trains / evaluates by def
   settings: [P, O, O2]
   run_cv: true
   run_k5: true
-  run_lpo_strict: false     # final run: seeds 1, 2 skip strict LPO (seed 0 uses lpo_all.yaml)
+  run_lpo_strict: false     # run once, with training seed 0 and default.yaml

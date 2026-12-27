@@ -1,17 +1,16 @@
-"""Load CoMaD HR episodes and build 15-in / 15-out windows.
+"""Load CoMaD human-robot episodes and cut them into 15-in / 15-out windows.
 
-Logic follows interact/utils/comad_hr.py (and the pilots' prep.py):
-  * the first three keys of data.json are the human (Person_1), the 2-point "bob"
-    stream (Person_2) and the robot, in that order;
+Follows interact/utils/comad_hr.py:
+  * the first three keys of data.json are the human (Person_1), the 2-point "bob" stream
+    (Person_2) and the robot;
   * every 8th frame is kept (120 Hz -> 15 Hz);
-  * axes are converted with the repo's convention (swap y/z, then negate x);
-  * a window [s, s+30) is skipped if ANY frame of ANY stream has a joint with all
-    three coordinates exactly 0 (the repo's missing-data rule);
-  * start indices are range(T - 30): the very last possible window is not used (repo behaviour).
-Episodes whose robot stream is empty (currently train/cabinet/60 and train/tabletop/14) are
-dropped, and so are episodes without any valid window.
+  * axes are converted as in InteRACT (swap y/z, then negate x);
+  * a window [s, s+30) is skipped if any frame of any stream has a joint at exactly (0, 0, 0);
+  * start indices are range(T - 30), so the last possible window is not used.
+Episodes with an empty robot stream (train/cabinet/60, train/tabletop/14) or without any valid
+window are dropped.
 
-An episode is a plain dict (picklable):
+An episode is a plain dict:
   id ('train/cart/12'), split, task, epi, a (T,9,3) human, b (T,2,3) bob, r (T,2,3) robot
   points (10, 11), starts (int array), meta (metadata.json), keys (stream names).
 """
@@ -94,8 +93,8 @@ def load_episodes(data_dir: str, tasks: tuple[str, ...] | list[str] = TASKS,
                   splits: tuple[str, ...] = SPLITS) -> list[Episode]:
     """All HR episodes of the given tasks from all splits, in a fixed order.
 
-    Order: split (train, val, test) -> task -> episode directory name (string sort, as in the
-    pilots). The fold assignment depends on this order.
+    Order: split (train, val, test) -> task -> episode directory name (string sort). The fold
+    assignment depends on this order.
     """
     eps: list[Episode] = []
     for split in splits:

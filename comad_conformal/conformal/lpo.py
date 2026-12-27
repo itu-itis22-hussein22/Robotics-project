@@ -52,11 +52,10 @@ def _evaluate(chat: np.ndarray, c: np.ndarray, ep: np.ndarray, cal: np.ndarray, 
 def cheap_lpo(chat: np.ndarray, c: np.ndarray, ep: np.ndarray, ep_task: np.ndarray, ep_user: np.ndarray,
               tasks: Iterable[str], alphas: Iterable[float], methods: Iterable[str], n_draws: int, seed: int,
               d: float) -> dict:
-    """Calibration-only LPO on out-of-fold arrays (pilot extra.py item 2).
+    """Calibration-only LPO on out-of-fold arrays.
 
     chat, c, ep are per window (out-of-fold); ep_task / ep_user are per episode index.
-    One Generator (seed 2024 in the pilot) is consumed task by task, user by user; the draws do not
-    depend on the predictor, so calling this per predictor reproduces the pilot's shared draws.
+    One Generator is used task by task, user by user, so every predictor gets the same draws.
     Keys: 'task|user|alpha|method'.
     """
     rng = np.random.default_rng(seed)
@@ -89,10 +88,10 @@ def lpo_average(per_user: dict, alpha: float, method: str) -> dict:
 def strict_lpo(files: dict[str, dict[str, np.ndarray]], key_d: str, ep_task: np.ndarray, ep_user: np.ndarray,
                ep_fold: np.ndarray, task: str, train_folds: list[int], alphas: Iterable[float],
                methods: Iterable[str], n_draws: int, seed: int, d: float) -> dict:
-    """Strict LPO for one task (pilot lpoan.py). files[user] = prediction arrays of the model trained without user.
+    """Strict LPO for one task. files[user] = predictions of the model trained without that user.
 
     Calibration: task episodes of the other users in folds NOT in train_folds (disjoint from training).
-    Evaluation: all task episodes of the user. One Generator (seed 77) consumed user by user (sorted).
+    Evaluation: all task episodes of the user. One Generator is used user by user (sorted).
     key_d selects the per-frame predicted distance array, e.g. 'd_P'.
     """
     rng = np.random.default_rng(seed)

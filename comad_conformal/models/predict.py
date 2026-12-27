@@ -153,7 +153,7 @@ def constant_velocity_human(W: dict) -> np.ndarray:
 
 
 def model_inputs(a, r, b, setting: str, zero_robot_future: bool = False, o2_shift=None):
-    """Torch inputs exactly as hr_transfer.py / the pilots' run.py build them.
+    """Torch inputs, built as in the InteRACT repo's hr_transfer.py.
 
     a (B,30,9,3), r (B,30,2,3), b (B,30,2,3) or None. All streams are flattened to (B,30,3J).
     The offset is the human's last observed frame; robot and bob streams (6 values) are shifted by

@@ -9,9 +9,8 @@ from common.constants import TASKS
 def assign_folds(episode_tasks, seed: int, n_folds: int = 5, tasks=TASKS) -> np.ndarray:
     """Fold id per episode, stratified by task.
 
-    For every task (in the fixed task order) the task's episode indices are permuted with
-    one shared numpy Generator, and the k-th episode of the permutation goes to fold k % n_folds.
-    seed=12345 reproduces the pilots' folds.
+    Each task's episodes are shuffled with one shared numpy Generator, and the k-th shuffled
+    episode goes to fold k % n_folds.
     """
     episode_tasks = np.asarray(episode_tasks)
     fold = np.full(len(episode_tasks), -1, dtype=int)

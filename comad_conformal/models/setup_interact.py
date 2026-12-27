@@ -1,17 +1,13 @@
-"""Set up the InteRACT code base and build the three HR models with the pilots' fixes.
+"""Set up the InteRACT code and build the three human-robot models.
 
-Run once on Colab:  python -m models.setup_interact --root /content/interact
+Run once:  python -m models.setup_interact --root /content/interact
 
-What this does / why (every item was needed in the pilots):
-  1. clone portal-cornell/interact, branch `release`, check out commit 8cd1c27 (the version
-     all pilot numbers come from);
-  2. `pip install -e .` plus torch-dct (used by the model code and by multihyp/wta.py);
-  3. set `base_dev_dir` in the repo's config YAMLs (v1 fix (i); only the repo's own scripts
-     read it, our training loop does not);
-  4. the editable install did not register in v1 (v1 fix (iv)), so callers put the repo root on
-     sys.path (see `add_to_path`).
-The model-level fixes are implemented in `build_model` / `load_hh_weights` below (not as edits
-of the repo's source files), so the cloned repo stays pristine.
+  1. clone portal-cornell/interact (branch `release`) and check out commit 8cd1c27;
+  2. `pip install -e .` plus torch-dct, hydra-core and omegaconf;
+  3. set `base_dev_dir` in the repo's config files (only the repo's own scripts read it);
+  4. callers also put the repo root on sys.path (`add_to_path`) in case the editable install
+     does not register.
+Model changes live in `build_model` and `load_hh_weights`, so the cloned repo is not edited.
 """
 from __future__ import annotations
 
@@ -29,12 +25,10 @@ from common.constants import (HH_CHECKPOINT_INTERACT, HH_CHECKPOINT_MARGINAL, IN
 # Repo HR config names for our three models.
 REPO_CONFIG = {"interact": "InteRACT", "marginal": "Marginal", "align": "InteRACT-Align"}
 
-# Hydra overrides. The released HH checkpoints have 9-joint "bob" encoders (27 inputs), while
-# training.yaml declares bob_joints_num = 2 for the HR models. For InteRACT and Marginal we
-# therefore declare 9 bob joints so the HH weights load. The HR bob stream has only 2 points,
-# so forward() would fail; these models are trained through forward_inference(), which never
-# uses the bob stream (identical to forward() when align_rep = False). The alignment model keeps
-# the repo's 2-joint bob config and instead gets its bob encoder weights sliced (see below).
+# Hydra overrides. The released HH checkpoints have 9-joint "bob" encoders, but the HR configs
+# declare 2 bob joints. For InteRACT and Marginal we declare 9 so the weights load; these models
+# run through forward_inference(), which never reads the bob stream. The alignment model keeps
+# 2 bob joints and gets sliced encoder weights instead (see below).
 HYDRA_OVERRIDES = {
     "interact": ["hr_models.InteRACT.bob_joints_list=[0,1,2,3,4,5,6,7,8]", "hr_models.InteRACT.bob_joints_num=9"],
     "marginal": ["hr_models.Marginal.bob_joints_list=[0,1,2,3,4,5,6,7,8]", "hr_models.Marginal.bob_joints_num=9"],
@@ -43,10 +37,8 @@ HYDRA_OVERRIDES = {
 
 HH_CHECKPOINT = {"interact": HH_CHECKPOINT_INTERACT, "marginal": HH_CHECKPOINT_MARGINAL, "align": HH_CHECKPOINT_INTERACT}
 
-# Align: the HH InteRACT checkpoint's bob encoders take 27 inputs (9 joints x 3). We keep columns
-# 21:27 = HH bob joints 7 and 8 (L/R hand), the joints listed in the repo's HH configs
-# (bob_joints_list: [7, 8]). This pairs the 2-point HR bob stream with the human's two hands,
-# which is equivalent to a 9-joint bob whose other joints sit at the offset origin.
+# Align: keep input columns 21:27 of the HH bob encoders, i.e. HH bob joints 7 and 8 (the hands,
+# as in the repo's HH configs), so the 2-point HR bob stream lines up with them.
 ALIGN_SLICED_KEYS = ("bob_global_hist_encoder.weight", "bob_global_future_encoder.weight")
 ALIGN_SLICE = slice(21, 27)
 
@@ -115,8 +107,7 @@ def compose_config(root: str, kind: str):
 def build_model(root: str, kind: str, device: str):
     """Instantiate the HR model `kind` (interact | marginal | align). Returns (model, cfg).
 
-    NOTE: instantiation consumes the torch RNG (random init of the robot encoders), so the caller
-    must seed torch BEFORE calling this to reproduce the pilots.
+    Instantiation draws random numbers (robot encoder init), so seed torch before calling it.
     """
     import hydra
 

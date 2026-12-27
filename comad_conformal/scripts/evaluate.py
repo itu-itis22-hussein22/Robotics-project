@@ -1,8 +1,7 @@
-"""Glue: from the 5 rotation prediction files of one predictor to one result dict.
+"""From the 5 rotation prediction files of one predictor to one result dict.
 
-This is the pilots' calib.py (+ the per-predictor parts of extra.py and k5an.py) for ONE
-(predictor, setting). Everything that is random uses a seed from the config, and the sub1
-draws depend only on the window layout, so every predictor gets the same draws.
+All randomness is seeded from the config, and the sub1 draws depend only on the window layout,
+so every predictor gets the same draws.
 """
 from __future__ import annotations
 
@@ -23,7 +22,7 @@ from warning.early_warning import (lead_time_summary, pr_curve_points, ranking_m
 
 
 def key_str(key: tuple) -> str:
-    """('A','sub1','pertask',0.1) -> 'A|sub1|pertask|0.1' (pilot keys without the predictor prefix)."""
+    """('A','sub1','pertask',0.1) -> 'A|sub1|pertask|0.1'."""
     return "|".join(map(str, key))
 
 
@@ -55,7 +54,7 @@ def oof(files: list[dict], arrays: dict[str, list[np.ndarray]] | None, ep_fold: 
 
 def bound_table(rots: list[RotationData], cal_res, d: float, tasks: list[str]) -> tuple[dict, dict]:
     """Episode-weighted metrics for every calibration key, averaged over sub1 draws; plus eval arrays."""
-    ev_ep = np.concatenate([rd.ep[rd.ev] for rd in rots])  # rotation order (as calib.py)
+    ev_ep = np.concatenate([rd.ep[rd.ev] for rd in rots])  # rotation order
     ev_c = np.concatenate([rd.c[rd.ev] for rd in rots])
     ev_task = np.concatenate([rd.task[rd.ev] for rd in rots])
     idx = EpisodeIndex(ev_ep)
@@ -135,7 +134,7 @@ def evaluate_single(files: list[dict], setting: str, meta: dict, onsets: list, c
 
 
 def evaluate_k5(k5_files: list[dict], single_files: list[dict], setting: str, meta: dict, cfg: dict) -> dict:
-    """K=5 analysis (pilot k5an.py): bound A, sub1, per task, for min_k / top-scored / c_beta and the single model."""
+    """K=5 analysis: bound A, sub1, per task, for min_k / top-scored / c_beta and the single model."""
     ccfg, fcfg = cfg["conformal"], cfg["folds"]
     tasks, d = list(cfg["data"]["tasks"]), ccfg["d_clear"]
     variants_per_rot, sizes_per_rot = [], []

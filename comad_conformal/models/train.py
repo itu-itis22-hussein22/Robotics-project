@@ -1,22 +1,17 @@
-"""Retrain the human-robot (HR) stage of InteRACT / Marginal / Align for one rotation and seed.
+"""Train the human-robot stage of InteRACT, Marginal or Align for one rotation and seed.
 
-Recipe (pilots v2/v3, replicating scripts/hr_transfer.py): start from the released HH checkpoint,
-train on the rotation's 2 training folds only, 30 epochs, Adam, batch 256, mpjpe_loss, always with
-the RECORDED robot future (setting P) as input.
+Same recipe as the InteRACT repo's scripts/hr_transfer.py: start from the released HH checkpoint
+and train on the rotation's two training folds for 30 epochs (Adam, batch 256, MPJPE loss), with
+the recorded robot future (setting P) as input.
 
-Model-specific handling (why):
-  interact  align_rep = False. Trained through forward_inference(): with the 9-joint bob override
-            (needed to load the HH weights) forward() would crash on the 2-point HR bob stream, and
-            forward_inference() is identical to forward() when align_rep = False because the bob
-            encodings never reach the output.
-  marginal  repo config `Marginal` + HH Marginal checkpoint. The repo's HR Marginal still feeds the
-            robot future as the decoder query, so we ZERO robot_future in training and prediction
-            (query = encoder bias). With one_hist = True robot history is not encoded either, so no
-            robot information enters: a true marginal. Trained through forward_inference().
-  align     repo config `InteRACT-Align` (align_rep = True, 2-joint bob). HH bob encoder weights are
-            sliced to the hand columns (models/setup_interact.py) so forward() runs unmodified. Loss =
-            MPJPE + align_weight * align_loss (cosine alignment of history / future encodings).
-            Predictions use forward_inference(), whose output equals forward()'s.
+  interact  runs through forward_inference(). With 9 bob joints (needed to load the HH weights),
+            forward() would fail on the 2-point bob stream; without alignment both give the
+            same output.
+  marginal  the repo's Marginal config and HH checkpoint. Its decoder still reads the robot goal,
+            so we zero the robot future in training and prediction. Robot history is not
+            encoded either, so no robot information enters.
+  align     the repo's InteRACT-Align config with sliced bob encoder weights, so forward() runs
+            as is. Loss = MPJPE + align_weight * alignment loss.
 """
 from __future__ import annotations
 
@@ -25,7 +20,6 @@ import time
 
 import numpy as np
 
-from common.constants import T_IN, T_OUT  # noqa: F401  (documented window sizes)
 from data.episodes import stack_windows
 from models.predict import model_inputs
 from models.setup_interact import add_to_path, build_model, load_hh_weights

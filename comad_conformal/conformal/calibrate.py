@@ -6,13 +6,11 @@ Three ways to turn calibration scores into a quantile q:
          random draws; metrics are averaged over draws.
   hcp    hierarchical conformal prediction (Lee et al.): every window of calibration episode
          k gets weight 1/((n+1) N_k), plus mass 1/(n+1) at +inf.
-  pooled all calibration windows treated as exchangeable (NOT valid: windows overlap and
-         cluster by episode; kept only as the pilot-v1 comparison).
+  pooled all calibration windows treated as exchangeable. Not valid, because windows overlap
+         and cluster by episode; kept for comparison.
 Two scopes:
   global   one quantile from all calibration episodes;
   pertask  Mondrian: one quantile per task from that task's calibration episodes only.
-
-The exact quantile rules (incl. +inf handling) reproduce the pilots' calib.py.
 """
 from __future__ import annotations
 
@@ -40,7 +38,7 @@ def conformal_quantile(scores: np.ndarray, alpha: float) -> float:
     """
     s = np.asarray(scores)
     n = len(s)
-    k = math.ceil((n + 1) * (1 - alpha))  # same float expression as the pilot (reproducibility)
+    k = math.ceil((n + 1) * (1 - alpha))
     return np.inf if k > n else float(np.sort(s)[k - 1])
 
 
@@ -88,10 +86,8 @@ def pooled_quantile(scores: np.ndarray, alpha: float) -> float:
 def make_sub1_draws(ep: np.ndarray, cal_masks: list[np.ndarray], n_draws: int, seed: int) -> list[list[np.ndarray]]:
     """For each rotation (in order): n_draws arrays with one random window index per calibration episode.
 
-    One Generator (default_rng(seed)) is consumed rotation by rotation, draw by draw, episode by
-    episode (sorted episode ids), exactly as calib.py / k5an.py. Because the draws depend only on the
-    window layout, every predictor gets the SAME draws, so differences between predictors are not
-    due to different draws.
+    One Generator is used rotation by rotation, draw by draw, episode by episode (sorted ids).
+    The draws depend only on the window layout, so every predictor gets the same draws.
     """
     rng = np.random.default_rng(seed)
     out = []
@@ -153,7 +149,7 @@ def calibrate(rots: list[RotationData], draws: list[list[np.ndarray]], bounds: I
               methods: Iterable[str] = ("sub1", "hcp", "pooled"), scopes: Iterable[str] = ("global", "pertask"),
               alphas: Iterable[float] = (0.05, 0.10), alphas_A_extra: Iterable[float] = (),
               tasks: Iterable[str] = TASKS) -> CalibrationResult:
-    """Run every (bound, method, scope, alpha) on every rotation (pilot calib.py inner loop).
+    """Run every (bound, method, scope, alpha) on every rotation.
 
     Keys are (bound, method, scope, alpha). Bound A additionally runs the alphas in
     alphas_A_extra (for the declared-clear-vs-alpha figure).

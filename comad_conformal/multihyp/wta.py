@@ -1,4 +1,4 @@
-"""K = 5 hypothesis heads with winner-takes-all (WTA) training, plus a scoring head (pilot k5.py).
+"""K = 5 hypothesis heads with winner-takes-all (WTA) training, plus a scoring head.
 
 Starting point: the trained InteRACT rotation model. Construction:
   * K copies of hh.forecast_head; head 0 keeps the original weights, heads 1..K-1 get Gaussian
@@ -95,7 +95,7 @@ def train_k5(build_base: Callable[[], object], eps: list[dict], train_idx: list[
     """WTA stage then scoring stage on the rotation's training windows (setting P inputs).
 
     build_base() must rebuild the trained single InteRACT model; it is called AFTER seeding because
-    model instantiation consumes the torch RNG (pilot order: seed -> build -> heads -> scorer).
+    model instantiation uses the torch RNG (order: seed -> build -> heads -> scorer).
     """
     import torch
     import torch.nn as nn
@@ -114,9 +114,8 @@ def train_k5(build_base: Callable[[], object], eps: list[dict], train_idx: list[
     N = len(A)
     log: dict = {"wta_min_mpjpe_mm": [], "winners": [], "score_acc": []}
 
-    # Sanity check: head 0 before fine-tuning == single model. The pilot ran it in TRAIN mode
-    # (dropout active, so it printed ~0.1 m and consumed RNG); we keep that call for RNG
-    # reproducibility and add the meaningful eval-mode check (expected 0.0).
+    # Check that head 0 equals the single model before fine-tuning. The first call runs in train
+    # mode (dropout on) and is kept only because it uses the RNG; the eval-mode check should be 0.
     with torch.no_grad():
         ah, afut, rh, rfut, _, _, _ = [x.to(device) if x is not None else None for x in model_inputs(A[:64], R[:64], None, "P")]
         model.train()
@@ -128,7 +127,7 @@ def train_k5(build_base: Callable[[], object], eps: list[dict], train_idx: list[
         ref, _ = model.forward_inference(ah, None, None, rh, rfut)
         log["sanity_max_abs_diff_head0"] = float((h0[:, 0] - ref).abs().max())
 
-    model.train(); k5.heads.train()  # dropout active during WTA (as in the pilot)
+    model.train(); k5.heads.train()  # dropout stays on during WTA training
     opt = torch.optim.Adam(dec + list(k5.heads.parameters()), lr=mcfg["wta_lr"])
     t0 = time.time()
     for ep in range(mcfg["wta_epochs"]):

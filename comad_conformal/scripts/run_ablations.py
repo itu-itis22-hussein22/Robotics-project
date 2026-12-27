@@ -47,7 +47,6 @@ def step_train(cfg: dict, fs: int, seeds: list[int], shard: tuple[int, int]) -> 
     from models.predict import predict_human, predict_model
     from models.train import save_model, train_hr_model
     from conformal.scores import fde_mm
-    from common.constants import T_IN
 
     p, t, ab = cfg["paths"], cfg["training"], cfg["ablation"]
     snaps, last = ab["scratch_epochs"], max(ab["scratch_epochs"])

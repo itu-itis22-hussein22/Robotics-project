@@ -97,7 +97,9 @@ Training needs a GPU; a Colab or Kaggle T4 is enough. The default paths in `conf
 python -m models.setup_interact --root /content/interact
 
 # 2. Main experiments: data, training, calibration and evaluation
-python scripts/run_all.py --train-seeds 0 1 2 --fold-seeds 12345
+python scripts/run_all.py --steps extract train evaluate --train-seeds 0
+python scripts/run_all.py --config configs/no_lpo.yaml --steps train evaluate --train-seeds 1 2
+python scripts/run_all.py --config configs/extra_fold.yaml --steps train evaluate --train-seeds 0 1 2
 
 # 3. Additional analyses and ablations
 python scripts/run_extra.py --train-seeds 0 1 2
@@ -111,10 +113,9 @@ python scripts/make_figures.py
 
 | Configuration | Purpose |
 |---|---|
-| `default.yaml` | Main experiments, additional analyses and ablations |
-| `lpo_all.yaml` | Leave-one-participant-out evaluation on all three tasks (training seed 0) |
-| `no_lpo.yaml` | Main experiments without that evaluation (training seeds 1 and 2) |
-| `extra_fold.yaml` | Second assignment of episodes to folds (`--fold-seeds 1`) |
+| `default.yaml` | Main experiments with leave-participant-out training (seed 0), additional analyses and ablations |
+| `no_lpo.yaml` | Main experiments without leave-participant-out training (seeds 1 and 2) |
+| `extra_fold.yaml` | Second assignment of episodes to folds, InteRACT and constant velocity only |
 
 The dataset is not included; the pipeline downloads the required CoMaD files. Seeds are fixed, but results can differ
 slightly across GPUs and library versions.

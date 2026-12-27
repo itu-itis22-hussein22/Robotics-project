@@ -27,10 +27,5 @@ def with_overrides(cfg: dict[str, Any], **kv: Any) -> dict[str, Any]:
 
 
 def derive_seed(base: int, train_seed: int, rotation: int) -> int:
-    """Torch/numpy seed for one training run.
-
-    seed = base + 1000 * train_seed + rotation. With train_seed = 0 and base = 0 this is the
-    rotation index, which is what pilot v3 used (v2's rotation 0 accidentally used 30).
-    The K=5 stage used base 100 (seed 100 + rotation) in the pilot.
-    """
+    """Torch/numpy seed for one training run: base + 1000 * train_seed + rotation."""
     return int(base + 1000 * train_seed + rotation)

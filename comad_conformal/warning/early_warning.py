@@ -1,4 +1,4 @@
-"""Early warning (RQ3): does a low predicted clearance flag close encounters that have not started yet?
+"""Early warning: does a low predicted clearance flag close encounters that have not started yet?
 
 Windows: evaluation windows whose CURRENT distance c_now exceeds d (20 cm), so the encounter is
 still in the future. Event: c < d (true clearance over the next second). Warning score: -^c
@@ -93,8 +93,8 @@ def recall_heldout_threshold(per_rotation: list[dict], d: float, fa: float = 0.1
 def detect_onsets(episodes: list[dict], d: float, arm=ARM_JOINTS, gripper: int = GRIPPER) -> list[tuple[int, int]]:
     """Encounter onsets (episode index, frame f): true current distance < d at f and >= d at f-1.
 
-    Uses all 15 Hz frames where both the human and robot streams are valid (the bob stream is not checked,
-    as in the pilot), not just frames that end a valid window.
+    Uses all 15 Hz frames where the human and robot streams are valid (the bob stream is not
+    checked), not only frames that end a valid window.
     """
     ons = []
     for i, e in enumerate(episodes):

@@ -187,7 +187,7 @@ def step_evaluate(cfg: dict, fold_seeds: list[int], train_seeds: list[int]) -> N
 
 
 def step_paired(cfg: dict, fs: int, s: int, meta: dict) -> dict:
-    """Paired per-episode comparison of the learned models (FDE, |^c - c|), Wilcoxon (pilot extra.py item 1)."""
+    """Paired per-episode comparison of the learned models (FDE, |^c - c|), Wilcoxon."""
     out: dict = {}
     names = [m for m in cfg["models"]["learned"] if load_rotations(cfg, fs, m, s) is not None]
     for S in cfg["models"]["settings"]:
@@ -209,7 +209,7 @@ def step_paired(cfg: dict, fs: int, s: int, meta: dict) -> dict:
 
 
 def step_strict_lpo(cfg: dict, fs: int, s: int, meta: dict) -> dict:
-    """Strict LPO analysis (pilot lpoan.py) for InteRACT (P, O) and constant velocity."""
+    """Strict LPO analysis for InteRACT (P, O) and constant velocity."""
     p, l, c = cfg["paths"], cfg["lpo"], cfg["conformal"]
     out: dict = {}
     train_folds = rot_split(cfg, l["strict_rotation"])[0]

@@ -64,7 +64,7 @@ def pooled_mean(x: np.ndarray, mask: np.ndarray | None = None) -> float:
 
 def bound_metrics(L: np.ndarray, c: np.ndarray, idx: EpisodeIndex, task: np.ndarray, d: float,
                   tasks: Iterable[str] = TASKS) -> dict:
-    """Metrics of one bound L on the evaluation windows (pilot calib.py `metrics`).
+    """Metrics of one bound L on the evaluation windows.
 
     cov   P(c >= L)                       coverage (guaranteed >= 1 - alpha)
     fc    P(L > d and c < d)              false-clear probability (guaranteed <= alpha, since it implies c < L)
@@ -88,7 +88,7 @@ def bound_metrics(L: np.ndarray, c: np.ndarray, idx: EpisodeIndex, task: np.ndar
 
 
 def average_over_draws(metric_list: list[dict]) -> dict:
-    """nan-mean of every metric over sub1 draws (counts become means, as in the pilot)."""
+    """nan-mean of every metric over sub1 draws (counts become means)."""
     keys = metric_list[0].keys()
     with warnings.catch_warnings():  # cond is nan in every draw when nothing is declared clear
         warnings.simplefilter("ignore", RuntimeWarning)
