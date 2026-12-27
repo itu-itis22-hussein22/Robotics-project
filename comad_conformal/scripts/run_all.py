@@ -81,7 +81,7 @@ def get_o2_paths(cfg: dict, fs: int, r: int, eps, meta, W) -> np.ndarray:
 
 def step_train(cfg: dict, fold_seeds: list[int], train_seeds: list[int]) -> None:
     from models.predict import predict_cv, predict_model
-    from models.train import save_model, train_hr_model
+    from models.train import load_trained, save_model, train_hr_model
 
     p, t, mc = cfg["paths"], cfg["training"], cfg["models"]
     settings = mc["settings"]
@@ -101,11 +101,15 @@ def step_train(cfg: dict, fold_seeds: list[int], train_seeds: list[int]) -> None
                     fn = pred_path(p["out_dir"], fs, kind, s, r)
                     if os.path.exists(fn):
                         continue
-                    model, log = train_hr_model(kind, eps, episodes_in(meta, rot_split(cfg, r)[0]), p["interact_root"],
-                                                derive_seed(0, s, r), t["epochs"], t["lr"], t["adam_default_lr"],
-                                                t["batch_size"], t["device"])
-                    save_model(model, model_path(p["out_dir"], fs, kind, s, r))
-                    save_json(log, model_path(p["out_dir"], fs, kind, s, r).replace(".pt", "_log.json"))
+                    ck = model_path(p["out_dir"], fs, kind, s, r)
+                    if os.path.exists(ck):  # reuse a saved model, e.g. from trained_models/
+                        model = load_trained(kind, ck, p["interact_root"], t["device"])
+                    else:
+                        model, log = train_hr_model(kind, eps, episodes_in(meta, rot_split(cfg, r)[0]),
+                                                    p["interact_root"], derive_seed(0, s, r), t["epochs"], t["lr"],
+                                                    t["adam_default_lr"], t["batch_size"], t["device"])
+                        save_model(model, ck)
+                        save_json(log, ck.replace(".pt", "_log.json"))
                     save_npz(fn, predict_model(model, kind, W, settings, t["device"], t["predict_batch_size"], o2[r]))
             if mc["run_k5"]:
                 step_train_k5(cfg, fs, s, eps, meta, W)
